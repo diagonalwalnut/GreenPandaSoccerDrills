@@ -182,9 +182,14 @@ export class DualFootSiteStack extends cdk.Stack {
             StringEquals: {
               "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
             },
-            // Only main-branch workflows (PR merges / push to main / workflow_dispatch on main).
+            // Jobs that declare `environment: production` (like deploy.yml) get an OIDC
+            // subject of `repo:OWNER/REPO:environment:production`, not `ref:refs/heads/main`.
+            // Allow both so the deploy job (and any main-branch job) can assume the role.
             StringLike: {
-              "token.actions.githubusercontent.com:sub": `repo:${githubOwner}/${githubRepo}:ref:refs/heads/main`,
+              "token.actions.githubusercontent.com:sub": [
+                `repo:${githubOwner}/${githubRepo}:environment:production`,
+                `repo:${githubOwner}/${githubRepo}:ref:refs/heads/main`,
+              ],
             },
           },
           "sts:AssumeRoleWithWebIdentity",

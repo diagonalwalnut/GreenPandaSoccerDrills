@@ -46,6 +46,21 @@ jobs:
           test -d out/session
           echo "Static export OK ($(find out -type f | wc -l) files)"
 
+      - name: Check deploy secrets
+        env:
+          AWS_DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
+          CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.AWS_CLOUDFRONT_DISTRIBUTION_ID }}
+        run: |
+          missing=()
+          [[ -n "$AWS_DEPLOY_ROLE_ARN" ]] || missing+=(AWS_DEPLOY_ROLE_ARN)
+          [[ -n "$S3_BUCKET" ]] || missing+=(AWS_S3_BUCKET)
+          [[ -n "$CLOUDFRONT_DISTRIBUTION_ID" ]] || missing+=(AWS_CLOUDFRONT_DISTRIBUTION_ID)
+          if (( ${#missing[@]} )); then
+            echo "::error::Missing GitHub secrets: ${missing[*]}. Add them under Settings > Secrets and variables > Actions (repository secrets or the 'production' environment). See docs/DEPLOYMENT.md Step 5.2."
+            exit 1
+          fi
+
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -58,7 +73,7 @@ jobs:
           CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.AWS_CLOUDFRONT_DISTRIBUTION_ID }}
         run: |
           if [[ -z "$S3_BUCKET" || -z "$CLOUDFRONT_DISTRIBUTION_ID" ]]; then
-            echo "::error::Missing AWS_S3_BUCKET or AWS_CLOUDFRONT_DISTRIBUTION_ID. See docs/DEPLOYMENT.md (Step 7)."
+            echo "::error::Missing AWS_S3_BUCKET or AWS_CLOUDFRONT_DISTRIBUTION_ID. See docs/DEPLOYMENT.md (Step 5.2)."
             exit 1
           fi
           aws s3 sync out/ "s3://${S3_BUCKET}/" --delete

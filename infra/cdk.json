@@ -4,6 +4,8 @@
     "@aws-cdk/aws-s3:serverAccessLogsUseBucketPolicy": true,
     "githubOwner": "diagonalwalnut",
     "githubRepo": "GreenPandaSoccerDrills",
-    "siteDomain": "ankyloshop.com"
+    "siteDomain": "ankyloshop.com",
+    "githubOwnerId": "1854736",
+    "githubRepoId": "1469570625"
   }
 }

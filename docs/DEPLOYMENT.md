@@ -230,7 +230,7 @@ Open PRs never deploy to production. Only merges (or pushes) to `main` do.
 | `cdk deploy` can’t find hosted zone | Step 2 — hosted zone `ankyloshop.com` in this account |
 | Deploy workflow missing secrets | Step 5.2 — exact secret names |
 | `Could not load credentials from any providers` | `AWS_DEPLOY_ROLE_ARN` secret is missing or empty (Step 5.2) |
-| `AssumeRoleWithWebIdentity` denied | OIDC trust must allow `repo:diagonalwalnut/GreenPandaSoccerDrills:environment:production` (the deploy job uses the `production` environment). Pull latest `main` in CloudShell and re-run `npx cdk deploy` |
+| `AssumeRoleWithWebIdentity` denied | Compare the `sub` printed by the deploy's *Show OIDC identity* step with the role's trust policy. This repo's subject is `repo:diagonalwalnut@1854736/GreenPandaSoccerDrills@1469570625:environment:production` (GitHub's ID-based format); the trust must allow it (the deploy job uses the `production` environment). Pull latest `main` in CloudShell and re-run `npx cdk deploy` |
 | 403/404 on the site | Run Step 6 (manual Actions deploy) once after infra is up |
 
 ---

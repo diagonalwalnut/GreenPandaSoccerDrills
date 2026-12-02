@@ -165,6 +165,14 @@ export class DualFootSiteStack extends cdk.Stack {
       | string
       | undefined;
 
+    // Numeric GitHub IDs, used by the immutable OIDC subject format.
+    const githubOwnerId = this.node.tryGetContext("githubOwnerId") as
+      | string
+      | undefined;
+    const githubRepoId = this.node.tryGetContext("githubRepoId") as
+      | string
+      | undefined;
+
     if (githubOwner && githubRepo) {
       const oidcProvider = new iam.OpenIdConnectProvider(
         this,
@@ -189,6 +197,14 @@ export class DualFootSiteStack extends cdk.Stack {
               "token.actions.githubusercontent.com:sub": [
                 `repo:${githubOwner}/${githubRepo}:environment:production`,
                 `repo:${githubOwner}/${githubRepo}:ref:refs/heads/main`,
+                // Newer repos get immutable subjects that embed the owner and repo IDs:
+                // repo:OWNER@OWNER_ID/REPO@REPO_ID:environment:production
+                ...(githubOwnerId && githubRepoId
+                  ? [
+                      `repo:${githubOwner}@${githubOwnerId}/${githubRepo}@${githubRepoId}:environment:production`,
+                      `repo:${githubOwner}@${githubOwnerId}/${githubRepo}@${githubRepoId}:ref:refs/heads/main`,
+                    ]
+                  : []),
               ],
             },
           },
